@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>국토포레스 홈페이지 관리센터 (사장님 전용 편집기)</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --navy: #0B1E3B;
+      --navy-2: #142F58;
+      --blue: #2563EB;
+      --blue-soft: #EFF6FF;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --green: #059669;
+      --green-soft: #ECFDF5;
+      --red: #DC2626;
+      --red-soft: #FEF2F2;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --bg: #F1F5F9;
+      --white: #FFFFFF;
+      --border: #E2E8F0;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Malgun Gothic", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+      word-break: keep-all;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    /* PIN Lock Screen */
+    .lock-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #071428 0%, #0B1E3B 55%, #16376B 100%);
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--white);
+      border-radius: 18px;
+      padding: 32px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+    .lock-card__badge {
+      display: inline-block;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .lock-card h1 {
+      margin: 0 0 8px;
+      font-size: 1.38rem;
+      color: var(--navy);
+    }
+    .lock-card p {
+      margin: 0 0 20px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .lock-input {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 1.15rem;
+      text-align: center;
+      letter-spacing: 6px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .lock-input:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+    .lock-err {
+      color: var(--red);
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      min-height: 20px;
+    }
+    .lock-hint {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: #F8FAFC;
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    /* Admin App Layout */
+    .admin-app {
+      display: grid;
+      grid-template-columns: 256px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: var(--navy);
+      color: #E2E8F0;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .sidebar__brand {
+      padding: 4px 8px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .sidebar__brand strong {
+      display: block;
+      font-size: 1.06rem;
+      color: #FFFFFF;
+    }
+    .sidebar__brand span {
+      font-size: 0.78rem;
+      color: #93C5FD;
+    }
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .side-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: #CBD5E1;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: 0.16s;
+    }
+    .side-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+    }
+    .side-btn.is-active {
+      background: var(--blue);
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+    .side-pill {
+      font-size: 0.74rem;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .sidebar__foot {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .sidebar__link {
+      display: block;
+      text-align: center;
+      padding: 9px 12px;
+      border-radius: 9px;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .sidebar__link:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .topbar__title h2 {
+      margin: 0;
+      font-size: 1.18rem;
+      color: var(--navy);
+    }
+    .topbar__title p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .topbar__actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--ink);
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: 0.16s;
+    }
+    .btn:hover { background: #F8FAFC; }
+    .btn--primary { background: var(--blue); border-color: var(--blue); color: #FFFFFF; }
+    .btn--primary:hover { background: #1D4ED8; }
+    .btn--amber { background: #F59E0B; border-color: #F59E0B; color: #0B1E3B; }
+    .btn--amber:hover { background: #D97706; color: #FFFFFF; }
+    .btn--green { background: var(--green); border-color: var(--green); color: #FFFFFF; }
+    .btn--green:hover { background: #047857; }
+    .btn--danger { background: var(--red-soft); border-color: #FECACA; color: var(--red); }
+    .btn--danger:hover { background: #FEE2E2; }
+    .btn--sm { padding: 6px 11px; font-size: 0.8rem; }
+
+    /* Content Area */
+    .content {
+      padding: 24px 26px 48px;
+      max-width: 1080px;
+      width: 100%;
+    }
+    .panel { display: none; }
+    .panel.is-active { display: block; }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .card__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card__head h3 {
+      margin: 0;
+      font-size: 1.04rem;
+      color: var(--navy);
+    }
+    .card__head p {
+      margin: 3px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    .field label {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .field small {
+      font-size: 0.77rem;
+      color: var(--muted);
+    }
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 9px;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 0.9rem;
+    }
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .notice {
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 0.86rem;
+      margin-bottom: 16px;
+      border-left: 4px solid var(--blue);
+      background: var(--blue-soft);
+      color: #1E3A8A;
+    }
+    .notice--amber {
+      border-left-color: var(--amber);
+      background: var(--amber-soft);
+      color: #78350F;
+    }
+    .notice--green {
+      border-left-color: var(--green);
+      background: var(--green-soft);
+      color: #065F46;
+    }
+
+    /* Repeat Item Cards */
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      background: #FAFCFF;
+    }
+    .item-card__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .item-card__title {
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 0.94rem;
+    }
+    .thumb-preview {
+      width: 110px;
+      height: 76px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #E2E8F0;
+    }
+    .img-pick-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Quotes Table */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #F8FAFC;
+      color: var(--navy);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 13px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: 0.22s;
+    }
+    .toast.is-show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .admin-app { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PIN 잠금 화면 -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <span class="lock-card__badge">주식회사 국토포레스 관리자 전용</span>
+      <h1>홈페이지 관리센터</h1>
+      <p>전화번호, 단가, 시공사례, 후기, FAQ를 코딩 없이 직접 수정하고 영구 저장할 수 있습니다.</p>
+      <form id="pinForm">
+        <input type="password" id="pinInput" class="lock-input" placeholder="••••" maxlength="12" autocomplete="off" autofocus />
+        <div class="lock-err" id="pinErr"></div>
+        <button type="submit" class="btn btn--primary" style="width:100%; padding:12px;">관리센터 들어가기</button>
+      </form>
+      <div class="lock-hint">
+        로그인 후 [기본정보·연동] 탭에서 비밀번호를 변경할 수 있습니다.
+      </div>
+      <div style="margin-top:14px; display:flex; gap:8px; justify-content:center;">
+        <a href="./index.html" class="btn btn--sm">← 홈페이지로 돌아가기</a>
+        <a href="./guide.html" class="btn btn--sm">수정·웹배포 가이드</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 메인 관리자 화면 -->
+  <div class="admin-app" id="adminApp" hidden>
+    <aside class="sidebar">
+      <div class="sidebar__brand">
+        <strong>국토포레스 관리센터</strong>
+        <span>No-Code Website Editor</span>
+      </div>
+
+      <nav class="side-nav" id="sideNav">
+        <button type="button" class="side-btn is-active" data-tab="company">1. 회사정보 · 연락처 · 웹연동</button>
+        <button type="button" class="side-btn" data-tab="hero">2. 배너 · 히어로 · 실적수치</button>
+        <button type="button" class="side-btn" data-tab="pricing">3. 견적 단가 · 지원금 기준</button>
+        <button type="button" class="side-btn" data-tab="portfolio">4. 시공사례(포트폴리오) <span class="side-pill" id="cntPortfolio">0</span></button>
+        <button type="button" class="side-btn" data-tab="reviews">5. 고객 후기 <span class="side-pill" id="cntReviews">0</span></button>
+        <button type="button" class="side-btn" data-tab="faqs">6. 자주 묻는 질문(FAQ) <span class="side-pill" id="cntFaqs">0</span></button>
+        <button type="button" class="side-btn" data-tab="quotes">7. 견적 접수함 · 백업 <span class="side-pill" id="cntQuotes">0</span></button>
+      </nav>
+
+      <div class="sidebar__foot">
+        <a href="./index.html" target="_blank" class="sidebar__link">메인 홈페이지 열기 ↗</a>
+        <a href="./subsidy.html" target="_blank" class="sidebar__link">폐업지원금 페이지 열기 ↗</a>
+        <a href="./guide.html" target="_blank" class="sidebar__link" style="background:rgba(245,158,11,0.25); color:#FCD34D;">수정·무료 웹배포 가이드 ↗</a>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar__title">
+          <h2 id="panelTitle">1. 회사정보 · 연락처 · 웹 접수 연동</h2>
+          <p>수정 후 [미리보기 적용]으로 확인하고, [site-data.js 영구 저장]으로 폴더에 덮어쓰면 모든 화면에 반영됩니다.</p>
+        </div>
+        <div class="topbar__actions">
+          <button type="button" class="btn btn--amber" id="btnPreview">임시 미리보기 적용</button>
+          <button type="button" class="btn btn--green" id="btnSaveFile">site-data.js 영구 저장</button>
+          <button type="button" class="btn btn--sm" id="btnLockAdmin">잠금</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="notice notice--green">
+          <strong>💡 가장 안전한 수정 순서:</strong> ① 아래 항목 수정 → ② 우측 상단 <strong>[임시 미리보기 적용]</strong> 클릭해 홈페이지 확인 → ③ 마음에 들면 <strong>[site-data.js 영구 저장]</strong>을 눌러 <code>data/site-data.js</code> 파일에 덮어쓰기! (웹에 올릴 때는 이 폴더 전체를 그대로 업로드하시면 됩니다.)
+        </div>
+
+        <!-- TAB 1: 회사정보 & 웹연동 -->
+        <section class="panel is-active" id="panel-company">
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h3>법인 기본 정보 및 대표 연락처</h3>
+                <p>헤더, 푸터, 전화상담 버튼, 사업자정보 검증 모달에 자동으로 일괄 반영됩니다.</p>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>브랜드명 (상단 로고)</label><input class="input" data-bind="company.brandName" /></div>
+              <div class="field"><label>영문 서브 타이틀</label><input class="input" data-bind="company.brandSub" /></div>
+              <div class="field"><label>법인명 (공식 상호)</label><input class="input" data-bind="company.legalName" /></div>
+              <div class="field"><label>대표자 성함</label><input class="input" data-bind="company.ceo" /></div>
+              <div class="field"><label>사업자등록번호</label><input class="input" data-bind="company.bizNo" /></div>
+              <div class="field"><label>법인등록번호</label><input class="input" data-bind="company.corpNo" /></div>
+              <div class="field"><label>개업연월일</label><input class="input" data-bind="company.openDate" /></div>
+              <div class="field"><label>관할 세무서</label><input class="input" data-bind="company.taxOffice" /></div>
+              <div class="field"><label>대표 전화번호 (클릭 시 전화연결)</label><input class="input" data-bind="company.phone" placeholder="031-205-5444" /></div>
+              <div class="field"><label>팩스 번호</label><input class="input" data-bind="company.fax" /></div>
+              <div class="field"><label>대표 이메일</label><input class="input" data-bind="company.email" /></div>
+              <div class="field"><label>상담 가능 시간 문구</label><input class="input" data-bind="company.hours" /></div>
+            </div>
+            <div class="field"><label>사업장(본점) 소재지</label><input class="input" data-bind="company.address" /></div>
+            <div class="field"><label>주요 업종 표기</label><input class="input" data-bind="company.businessTypes" /></div>
+            <div class="field"><label>푸터 브랜드 소개 문구</label><textarea class="textarea" rows="2" data-bind="company.tagline"></textarea></div>
+            <div class="field"><label>저작권(Copyright) 표기</label><input class="input" data-bind="company.copyright" /></div>
+          </div>
+
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h3>실전 웹 운영 연동 (견적 실시간 알림 · 카카오톡 · 관리자 PIN)</h3>
+                <p>웹에 배포했을 때 고객의 무료 견적 신청을 이메일·구글시트로 실시간 수신하는 설정입니다.</p>
+              </div>
+            </div>
+            <div class="notice notice--amber">
+              <strong>실제 웹에서 견적 알림 받는 방법 (무료):</strong> <a href="https://web3forms.com" target="_blank" style="color:inherit;text-decoration:underline;font-weight:800;">web3forms.com</a>에서 <code>kuk4949@naver.com</code> 입력 후 받은 <strong>Access Key</strong>를 아래 칸에 붙여넣거나, <a href="https://formspree.io" target="_blank" style="color:inherit;text-decoration:underline;font-weight:800;">Formspree</a> 폼 주소를 넣으시면 고객 신청 즉시 이메일로 도착합니다! (자세한 방법은 <strong>수정·배포 가이드</strong> 참고)
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Web3Forms Access Key (가장 쉬움 · 무료)</label>
+                <input class="input" data-bind="integrations.web3formsKey" placeholder="예: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+                <small>입력 시 고객 견적 신청 내용이 대표 이메일로 즉시 발송됩니다.</small>
+              </div>
+              <div class="field">
+                <label>Formspree / 구글시트 웹훅 URL (선택)</label>
+                <input class="input" data-bind="integrations.formEndpoint" placeholder="예: https://formspree.io/f/xxxxxxx" />
+                <small>Formspree 또는 Google Apps Script 웹앱 주소를 입력할 수 있습니다.</small>
+              </div>
+              <div class="field">
+                <label>카카오톡 오픈채팅 / 채널 URL (선택)</label>
+                <input class="input" data-bind="company.kakaoUrl" placeholder="예: https://open.kakao.com/o/xxxxxxx" />
+                <small>주소를 입력하면 우측 하단에 노란색 [카톡상담] 버튼이 자동 생성됩니다.</small>
+              </div>
+              <div class="field">
+                <label>네이버 블로그 URL (선택)</label>
+                <input class="input" data-bind="company.blogUrl" placeholder="예: https://blog.naver.com/내아이디" />
+                <small>주소를 입력하면 우측 하단 초록색 [블로그] 버튼과 하단 [공식 블로그] 링크가 자동 생성됩니다.</small>
+              </div>
+              <div class="field">
+                <label>실시간 고객후기 공유 웹앱 URL (선택)</label>
+                <input class="input" data-bind="integrations.reviewApiUrl" placeholder="예: https://script.google.com/macros/s/.../exec" />
+                <small>구글시트 웹앱(GET/POST JSON) 연결 시 모든 방문자가 서로의 후기를 실시간으로 볼 수 있습니다.</small>
+              </div>
+              <div class="field">
+                <label>관리센터 로그인 PIN (비밀번호)</label>
+                <input class="input" data-bind="adminPin" placeholder="비밀번호 입력" />
+                <small>웹에 공개하기 전에 꼭 안전한 비밀번호로 변경해 주세요.</small>
+              </div>
+            </div>
+            <div class="field">
+              <label>접수 완료 팝업 안내 문구</label>
+              <input class="input" data-bind="integrations.responseNote" />
+            </div>
+            <div class="field">
+              <label>폐업지원금 PDF 매뉴얼 다운로드 제목</label>
+              <input class="input" data-bind="docs.subsidyManualTitle" />
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: 배너 / 히어로 / 실적 -->
+        <section class="panel" id="panel-hero">
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h3>상단 공지 리본 배너</h3>
+                <p>메인 홈페이지와 폐업지원금 페이지 맨 위 띠 배너 문구입니다.</p>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="field"><label>메인 배지</label><input class="input" data-bind="banners.homeBadge" /></div>
+              <div class="field" style="grid-column: span 2;"><label>메인 공지 문구</label><input class="input" data-bind="banners.homeText" /></div>
+              <div class="field"><label>폐업지원금 배지</label><input class="input" data-bind="banners.subsidyBadge" /></div>
+              <div class="field" style="grid-column: span 2;"><label>폐업지원금 공지 문구</label><input class="input" data-bind="banners.subsidyText" /></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h3>메인 첫 화면(히어로) 문구 &amp; 7초 견적 카드</h3>
+              </div>
+            </div>
+            <div class="field"><label>상단 소제목 (Eyebrow)</label><input class="input" data-bind="hero.eyebrow" /></div>
+            <div class="grid-3">
+              <div class="field"><label>메인 타이틀 1줄</label><input class="input" data-bind="hero.titleLine1" /></div>
+              <div class="field"><label>강조(파란색) 문구</label><input class="input" data-bind="hero.titleAccent" /></div>
+              <div class="field"><label>메인 타이틀 마지막 줄</label><input class="input" data-bind="hero.titleLine3" /></div>
+            </div>
+            <div class="field"><label>메인 설명 본문</label><textarea class="textarea" rows="3" data-bind="hero.desc"></textarea></div>
+            <div class="grid-3">
+              <div class="field"><label>견적카드 상단 태그</label><input class="input" data-bind="hero.cardTag" /></div>
+              <div class="field"><label>견적카드 제목</label><input class="input" data-bind="hero.cardTitle" /></div>
+              <div class="field"><label>견적카드 설명</label><input class="input" data-bind="hero.cardSub" /></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h3>신뢰 지표 숫자 5종 (카운트업 실적 바)</h3>
+              </div>
+            </div>
+            <div id="metricsEditor"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: 견적 단가 & 지원금 -->
+        <section class="panel" id="panel-pricing">
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h3>30초 예상 견적 계산기 평당 기본 단가 (단위: 만 원 / 평)</h3>
+                <p>시세 변동에 맞춰 평당 단가를 조절하면 메인 견적 계산기에 즉시 반영됩니다.</p>
+              </div>
+            </div>
+            <div class="grid-4">
+              <div class="field"><label>상가·카페 (만원/평)</label><input type="number" step="0.5" class="input" data-bind="pricing.rates.retail" data-type="number" /></div>
+              <div class="field"><label>식당·주방 (만원/평)</label><input type="number" step="0.5" class="input" data-bind="pricing.rates.restaurant" data-type="number" /></div>
+              <div class="field"><label>사무실·학원 (만원/평)</label><input type="number" step="0.5" class="input" data-bind="pricing.rates.office" data-type="number" /></div>
+              <div class="field"><label>아파트·주택 (만원/평)</label><input type="number" step="0.5" class="input" data-bind="pricing.rates.residential" data-type="number" /></div>
+            </div>
+            <div class="grid-3">
+              <div class="field"><label>부분 철거 배수 (기본 0.65)</label><input type="number" step="0.05" class="input" data-bind="pricing.scopes.partial" data-type="number" /></div>
+              <div class="field"><label>전체 철거 배수 (기본 1.0)</label><input type="number" step="0.05" class="input" data-bind="pricing.scopes.full" data-type="number" /></div>
+              <div class="field"><label>원상복구 풀패키지 배수 (기본 1.65)</label><input type="number" step="0.05" class="input" data-bind="pricing.scopes.restore" data-type="number" /></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h3>소상공인 폐업지원금 계산 기준</h3>
+                <p>정부 공고 한도가 변경되면 여기서 바로 수정할 수 있습니다.</p>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="field"><label>평당(3.3㎡) 지원 단가 (만원)</label><input type="number" class="input" data-bind="pricing.subsidyPerPyeong" data-type="number" /></div>
+              <div class="field"><label>2025.07.11 이후 최대 한도 (만원)</label><input type="number" class="input" data-bind="pricing.subsidyMaxNew" data-type="number" /></div>
+              <div class="field"><label>기존 폐업자 최대 한도 (만원)</label><input type="number" class="input" data-bind="pricing.subsidyMaxOld" data-type="number" /></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: 시공사례 포트폴리오 -->
+        <section class="panel" id="panel-portfolio">
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h3>시공사례(포트폴리오) 관리</h3>
+                <p>새 현장 사진을 <code>assets/images/</code> 폴더에 넣고 파일명(예: <code>./assets/images/new-site.jpg</code>)을 입력하거나, 아래 [사진 파일 선택]으로 바로 첨부할 수 있습니다.</p>
+              </div>
+              <button type="button" class="btn btn--primary" id="btnAddPortfolio">+ 새 시공사례 추가</button>
+            </div>
+            <div id="portfolioEditor"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: 고객 후기 -->
+        <section class="panel" id="panel-reviews">
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h3>소비자가 직접 올린 만족도 · 후기 (실시간 등록)</h3>
+                <p>홈페이지에서 고객이 직접 작성한 후기입니다. <strong>[정식 후기로 반영]</strong> 후 상단 <strong>[site-data.js 영구 저장]</strong>을 누르면 모든 방문자에게 영구 표시됩니다.</p>
+              </div>
+              <button type="button" class="btn btn--sm" id="btnRefreshCustomerReviews">새로고침</button>
+            </div>
+            <div id="customerReviewsList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h3>공식 고객 후기 및 평점 관리 (site-data.js)</h3>
+              </div>
+              <button type="button" class="btn btn--primary" id="btnAddReview">+ 새 고객 후기 추가</button>
+            </div>
+            <div class="grid-2" style="margin-bottom:14px;">
+              <div class="field"><label>평균 별점 표기 (예: 4.9)</label><input class="input" data-bind="reviews.ratingScore" /></div>
+              <div class="field"><label>별점 하단 설명</label><input class="input" data-bind="reviews.ratingCaption" /></div>
+            </div>
+            <div id="reviewsEditor"></div>
+          </div>
+        </section>
+
+        <!-- TAB 6: FAQ -->
+        <section class="panel" id="panel-faqs">
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h3>메인 홈페이지 FAQ (자주 묻는 질문)</h3>
+              </div>
+              <button type="button" class="btn btn--primary btn--sm" id="btnAddMainFaq">+ 메인 FAQ 추가</button>
+            </div>
+            <div id="mainFaqEditor"></div>
+          </div>
+
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h3>폐업지원금 페이지 FAQ</h3>
+              </div>
+              <button type="button" class="btn btn--primary btn--sm" id="btnAddSubFaq">+ 지원금 FAQ 추가</button>
+            </div>
+            <div id="subFaqEditor"></div>
+          </div>
+        </section>
+
+        <!-- TAB 7: 견적 접수함 & 백업 -->
+        <section class="panel" id="panel-quotes">
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h3>로컬 견적 접수함 (이 브라우저에 저장된 신청 내역)</h3>
+                <p>실제 웹 방문자의 신청을 모두 받으시려면 [1. 회사정보·웹연동] 탭에서 Web3Forms 또는 Formspree를 연결해 주세요.</p>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn--green btn--sm" id="btnExportCsv">엑셀(CSV) 다운로드</button>
+                <button type="button" class="btn btn--danger btn--sm" id="btnClearQuotes">목록 비우기</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="quotesTableWrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h3>설정 파일 백업 · 복원 · 초기화</h3>
+                <p>작업한 홈페이지 내용을 안전하게 백업하거나 이전 버전으로 되돌릴 수 있습니다.</p>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn btn--green" id="btnSaveFile2">site-data.js 영구 저장</button>
+              <button type="button" class="btn" id="btnBackupJson">JSON 백업 파일 저장</button>
+              <label class="btn" style="margin:0;">
+                JSON 백업 불러오기
+                <input type="file" id="inputRestoreJson" accept=".json" hidden />
+              </label>
+              <button type="button" class="btn btn--danger" id="btnResetDraft">임시 수정본 버리고 원본 복원</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">저장되었습니다.</div>
+
+  <script src="./data/site-data.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const DRAFT_KEY = "kukto_site_draft_v1";
+      const QUOTES_KEY = "kukto_fores_quotes";
+      const CUSTOMER_REVIEWS_KEY = "kukto_customer_reviews_v1";
+
+      const originalData = window.KUKTO_SITE_DATA
+        ? JSON.parse(JSON.stringify(window.KUKTO_SITE_DATA))
+        : {};
+
+      let state = (() => {
+        try {
+          const raw = localStorage.getItem(DRAFT_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch {}
+        return JSON.parse(JSON.stringify(originalData));
+      })();
+
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("is-show"), 2800);
+      }
+
+      // PIN Login
+      const lockScreen = document.getElementById("lockScreen");
+      const adminApp = document.getElementById("adminApp");
+      const pinForm = document.getElementById("pinForm");
+      const pinInput = document.getElementById("pinInput");
+      const pinErr = document.getElementById("pinErr");
+
+      function unlock() {
+        lockScreen.hidden = true;
+        adminApp.hidden = false;
+        renderAll();
+      }
+
+      if (sessionStorage.getItem("kukto_admin_ok") === "1") {
+        unlock();
+      }
+
+      pinForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const expected = String(state.adminPin || originalData.adminPin || "1234");
+        if (pinInput.value.trim() === expected) {
+          sessionStorage.setItem("kukto_admin_ok", "1");
+          pinErr.textContent = "";
+          unlock();
+        } else {
+          pinErr.textContent = "비밀번호가 일치하지 않습니다.";
+          pinInput.select();
+        }
+      });
+
+      const btnLockAdmin = document.getElementById("btnLockAdmin");
+      if (btnLockAdmin) {
+        btnLockAdmin.addEventListener("click", () => {
+          sessionStorage.removeItem("kukto_admin_ok");
+          pinInput.value = "";
+          pinErr.textContent = "";
+          adminApp.hidden = true;
+          lockScreen.hidden = false;
+          pinInput.focus();
+        });
+      }
+
+      // Nested getter / setter
+      function getByPath(obj, path) {
+        return path.split(".").reduce((acc, k) => (acc ? acc[k] : undefined), obj);
+      }
+      function setByPath(obj, path, val) {
+        const keys = path.split(".");
+        let cur = obj;
+        for (let i = 0; i < keys.length - 1; i++) {
+          if (!cur[keys[i]] || typeof cur[keys[i]] !== "object") cur[keys[i]] = {};
+          cur = cur[keys[i]];
+        }
+        cur[keys[keys.length - 1]] = val;
+      }
+
+      // Sidebar tab switching
+      const panelTitles = {
+        company: "1. 회사정보 · 연락처 · 웹 접수 연동",
+        hero: "2. 상단 배너 · 메인 히어로 · 실적 수치",
+        pricing: "3. 예상 견적 계산기 단가 · 폐업지원금 기준",
+        portfolio: "4. 시공사례(포트폴리오) 관리",
+        reviews: "5. 고객 후기 및 평점 관리",
+        faqs: "6. 자주 묻는 질문(FAQ) 관리",
+        quotes: "7. 견적 접수함 · 영구 저장 및 백업"
+      };
+      document.querySelectorAll("#sideNav .side-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tab = btn.dataset.tab;
+          document.querySelectorAll("#sideNav .side-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+          document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("is-active", p.id === `panel-${tab}`));
+          document.getElementById("panelTitle").textContent = panelTitles[tab] || "";
+          if (tab === "reviews") renderCustomerReviews();
+          if (tab === "quotes") renderQuotes();
+        });
+      });
+
+      function bindSimpleFields() {
+        document.querySelectorAll("[data-bind]").forEach((el) => {
+          const path = el.dataset.bind;
+          const val = getByPath(state, path);
+          el.value = val !== undefined && val !== null ? String(val) : "";
+          el.oninput = () => {
+            const v = el.dataset.type === "number" ? Number(el.value || 0) : el.value;
+            setByPath(state, path, v);
+          };
+        });
+      }
+
+      function renderMetrics() {
+        const wrap = document.getElementById("metricsEditor");
+        const arr = state.metrics || [];
+        wrap.innerHTML = arr
+          .map(
+            (m, i) => `
+          <div class="grid-4" style="align-items:end; margin-bottom:10px; padding-bottom:10px; border-bottom:1px dashed #E2E8F0;">
+            <div class="field" style="margin:0;"><label>지표 ${i + 1} 숫자</label><input type="number" step="0.1" class="input" data-m-idx="${i}" data-m-key="value" value="${m.value}" /></div>
+            <div class="field" style="margin:0;"><label>단위 (+, %, 억)</label><input class="input" data-m-idx="${i}" data-m-key="unit" value="${esc(m.unit)}" /></div>
+            <div class="field" style="margin:0;"><label>소수점 자리수 (0 또는 1)</label><input type="number" min="0" max="2" class="input" data-m-idx="${i}" data-m-key="decimals" value="${m.decimals || 0}" /></div>
+            <div class="field" style="margin:0;"><label>설명 문구</label><input class="input" data-m-idx="${i}" data-m-key="label" value="${esc(m.label)}" /></div>
+          </div>
+        `
+          )
+          .join("");
+        wrap.querySelectorAll("input").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            const i = Number(inp.dataset.mIdx);
+            const k = inp.dataset.mKey;
+            state.metrics[i][k] = k === "value" || k === "decimals" ? Number(inp.value || 0) : inp.value;
+          });
+        });
+      }
+
+      function esc(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function compressImageFile(file, maxWidth = 1100) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const scale = Math.min(1, maxWidth / img.width);
+              const w = Math.round(img.width * scale);
+              const h = Math.round(img.height * scale);
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL("image/jpeg", 0.8));
+            };
+            img.onerror = reject;
+            img.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderPortfolio() {
+        const wrap = document.getElementById("portfolioEditor");
+        const list = state.portfolio || [];
+        document.getElementById("cntPortfolio").textContent = String(list.length);
+
+        const catMap = {
+          retail: "상가·카페",
+          office: "사무실·학원",
+          residential: "주거·아파트",
+          building: "건물·특수"
+        };
+
+        wrap.innerHTML = list
+          .map(
+            (item, idx) => `
+          <div class="item-card" data-p-idx="${idx}">
+            <div class="item-card__head">
+              <span class="item-card__title">#${idx + 1} · ${esc(item.title || "새 시공사례")}</span>
+              <button type="button" class="btn btn--danger btn--sm" data-del-portfolio="${idx}">삭제</button>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label>카테고리</label>
+                <select class="select" data-pf="category">
+                  <option value="retail" ${item.category === "retail" ? "selected" : ""}>상가·카페</option>
+                  <option value="office" ${item.category === "office" ? "selected" : ""}>사무실·학원</option>
+                  <option value="residential" ${item.category === "residential" ? "selected" : ""}>주거·아파트</option>
+                  <option value="building" ${item.category === "building" ? "selected" : ""}>건물·특수</option>
+                </select>
+              </div>
+              <div class="field"><label>지역 (예: 수원 영통구)</label><input class="input" data-pf="region" value="${esc(item.region)}" /></div>
+              <div class="field"><label>전용 면적 (예: 24평)</label><input class="input" data-pf="area" value="${esc(item.area)}" /></div>
+              <div class="field"><label>소요 기간 (예: 2일)</label><input class="input" data-pf="duration" value="${esc(item.duration)}" /></div>
+              <div class="field"><label>정산 금액 표기</label><input class="input" data-pf="budget" value="${esc(item.budget)}" /></div>
+              <div class="field"><label>특징 배지 (예: 폐업지원금 정산)</label><input class="input" data-pf="subsidy" value="${esc(item.subsidy)}" /></div>
+            </div>
+            <div class="field"><label>시공사례 제목</label><input class="input" data-pf="title" value="${esc(item.title)}" /></div>
+            <div class="field"><label>한 줄 요약</label><input class="input" data-pf="summary" value="${esc(item.summary)}" /></div>
+            <div class="grid-2">
+              <div class="field">
+                <label>시공 후(대표) 사진 경로 또는 업로드</label>
+                <div class="img-pick-row">
+                  <img class="thumb-preview" src="${esc(item.afterImg || "./assets/images/service-retail.jpg")}" alt="대표 사진 미리보기" />
+                  <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
+                    <input class="input" data-pf="afterImg" value="${esc(item.afterImg)}" placeholder="./assets/images/파일명.jpg" />
+                    <label class="btn btn--sm" style="align-self:flex-start;">PC 사진 선택(자동압축)<input type="file" accept="image/*" data-upload="afterImg" hidden /></label>
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label>시공 전(Before) 사진 (선택 · 비교 슬라이더용)</label>
+                <div class="img-pick-row">
+                  <img class="thumb-preview" src="${esc(item.beforeImg || "./assets/images/before-retail.jpg")}" alt="시공 전 사진" style="${item.beforeImg ? "" : "opacity:0.3;"}" />
+                  <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
+                    <input class="input" data-pf="beforeImg" value="${esc(item.beforeImg || "")}" placeholder="비워두면 단일 사진으로 표시" />
+                    <label class="btn btn--sm" style="align-self:flex-start;">Before 사진 선택<input type="file" accept="image/*" data-upload="beforeImg" hidden /></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>주요 시공 내역 (한 줄에 하나씩 입력)</label>
+              <textarea class="textarea" rows="3" data-pf="tasks">${esc((item.tasks || []).join("\n"))}</textarea>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+
+        wrap.querySelectorAll(".item-card").forEach((card) => {
+          const idx = Number(card.dataset.pIdx);
+          card.querySelectorAll("[data-pf]").forEach((el) => {
+            el.addEventListener("input", () => {
+              const key = el.dataset.pf;
+              if (key === "tasks") {
+                state.portfolio[idx].tasks = el.value.split("\n").map((s) => s.trim()).filter(Boolean);
+              } else if (key === "category") {
+                state.portfolio[idx].category = el.value;
+                state.portfolio[idx].categoryLabel = catMap[el.value] || "상가·카페";
+              } else if (key === "beforeImg") {
+                state.portfolio[idx].beforeImg = el.value.trim();
+                state.portfolio[idx].hasBA = Boolean(el.value.trim());
+              } else {
+                state.portfolio[idx][key] = el.value;
+                if (key === "title") {
+                  card.querySelector(".item-card__title").textContent = `#${idx + 1} · ${el.value || "새 시공사례"}`;
+                }
+              }
+            });
+          });
+          card.querySelectorAll("[data-upload]").forEach((fileInput) => {
+            fileInput.addEventListener("change", async () => {
+              const file = fileInput.files?.[0];
+              if (!file) return;
+              const field = fileInput.dataset.upload;
+              try {
+                const dataUrl = await compressImageFile(file);
+                state.portfolio[idx][field] = dataUrl;
+                if (field === "beforeImg") state.portfolio[idx].hasBA = true;
+                renderPortfolio();
+                showToast("사진이 자동 압축되어 적용되었습니다!");
+              } catch {
+                showToast("이미지 처리에 실패했습니다.");
+              }
+            });
+          });
+        });
+
+        wrap.querySelectorAll("[data-del-portfolio]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.delPortfolio);
+            if (!confirm("이 시공사례를 삭제할까요?")) return;
+            state.portfolio.splice(idx, 1);
+            renderPortfolio();
+          });
+        });
+      }
+
+      document.getElementById("btnAddPortfolio").addEventListener("click", () => {
+        state.portfolio = state.portfolio || [];
+        state.portfolio.unshift({
+          id: "case-" + Date.now(),
+          category: "retail",
+          categoryLabel: "상가·카페",
+          region: "수원 영통구",
+          area: "20평",
+          duration: "2일",
+          budget: "확정가 280만원",
+          subsidy: "폐업지원금 정산 완료",
+          title: "새 상가 원상복구 시공사례",
+          summary: "임대인 원상복구 1차 검수 통과 및 폐업지원금 증빙 서류 완료.",
+          afterImg: "./assets/images/service-retail.jpg",
+          beforeImg: "./assets/images/before-retail.jpg",
+          hasBA: true,
+          tasks: ["가벽·카운터·바닥재 안전 해체", "폐기물 적법 반출 및 현장 정리"]
+        });
+        renderPortfolio();
+        showToast("새 시공사례가 맨 위에 추가되었습니다.");
+      });
+
+      function loadCustomerReviewsList() {
+        try {
+          const raw = localStorage.getItem(CUSTOMER_REVIEWS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveCustomerReviewsList(list) {
+        try {
+          localStorage.setItem(CUSTOMER_REVIEWS_KEY, JSON.stringify(list));
+        } catch {
+          // ignore
+        }
+      }
+
+      function renderCustomerReviews() {
+        const wrap = document.getElementById("customerReviewsList");
+        if (!wrap) return;
+        const customerList = loadCustomerReviewsList();
+        const officialCount = (state.reviews?.items || []).length;
+        document.getElementById("cntReviews").textContent = String(officialCount + customerList.length);
+
+        if (!customerList.length) {
+          wrap.innerHTML = `<div class="notice" style="margin-bottom:0;">아직 이 브라우저에서 소비자가 직접 등록한 후기가 없습니다. 홈페이지 <strong>[고객후기]</strong> 영역에서 고객이 만족도를 작성하면 여기에 바로 표시됩니다.</div>`;
+          return;
+        }
+
+        wrap.innerHTML = customerList
+          .map(
+            (r, idx) => `
+          <div class="item-card" data-cr-idx="${idx}">
+            <div class="item-card__head">
+              <span class="item-card__title">고객 직접 등록 #${idx + 1} · ${esc(r.stars || "★★★★★")} (${esc(r.rating || 5)}점)</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn--green btn--sm" data-promote-cr="${idx}">정식 후기로 반영</button>
+                <button type="button" class="btn btn--danger btn--sm" data-del-cr="${idx}">삭제</button>
+              </div>
+            </div>
+            <div style="font-size:0.84rem; color:var(--blue); font-weight:700; margin-bottom:4px;">${esc(r.tag)}</div>
+            <div style="font-weight:800; margin-bottom:6px;">${esc(r.quote)}</div>
+            ${r.photo ? `<div style="margin-bottom:8px;"><img class="thumb-preview" src="${esc(r.photo)}" alt="고객 첨부 사진" /></div>` : ""}
+            <p style="margin:0 0 8px; font-size:0.86rem; color:var(--ink);">${esc(r.body)}</p>
+            <div style="font-size:0.8rem; color:var(--muted);">${esc(r.author)}</div>
+          </div>
+        `
+          )
+          .join("");
+
+        wrap.querySelectorAll("[data-promote-cr]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.promoteCr);
+            const list = loadCustomerReviewsList();
+            const target = list[idx];
+            if (!target) return;
+            if (!state.reviews) state.reviews = { ratingScore: "4.9", ratingCaption: "실제 시공 완료 고객 검증 후기", items: [] };
+            if (!Array.isArray(state.reviews.items)) state.reviews.items = [];
+            state.reviews.items.unshift({
+              id: target.id || `R${Date.now()}`,
+              tag: target.tag || "",
+              stars: target.stars || "★★★★★",
+              rating: target.rating || 5,
+              quote: target.quote || "",
+              body: target.body || "",
+              author: target.author || "",
+              photo: target.photo || "",
+              isCustomer: true
+            });
+            list.splice(idx, 1);
+            saveCustomerReviewsList(list);
+            renderCustomerReviews();
+            renderReviews();
+            showToast("정식 고객 후기에 반영되었습니다! [site-data.js 영구 저장]을 눌러 영구 반영하세요.");
+          });
+        });
+
+        wrap.querySelectorAll("[data-del-cr]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.delCr);
+            if (!confirm("소비자가 등록한 이 후기를 삭제할까요?")) return;
+            const list = loadCustomerReviewsList();
+            list.splice(idx, 1);
+            saveCustomerReviewsList(list);
+            renderCustomerReviews();
+            showToast("고객 등록 후기가 삭제되었습니다.");
+          });
+        });
+      }
+
+      document.getElementById("btnRefreshCustomerReviews")?.addEventListener("click", () => {
+        renderCustomerReviews();
+        showToast("소비자 등록 후기를 새로고침했습니다.");
+      });
+
+      function renderReviews() {
+        const wrap = document.getElementById("reviewsEditor");
+        const list = state.reviews?.items || [];
+        document.getElementById("cntReviews").textContent = String(list.length + loadCustomerReviewsList().length);
+
+        wrap.innerHTML = list
+          .map(
+            (r, idx) => `
+          <div class="item-card" data-r-idx="${idx}">
+            <div class="item-card__head">
+              <span class="item-card__title">고객 후기 #${idx + 1}</span>
+              <button type="button" class="btn btn--danger btn--sm" data-del-review="${idx}">삭제</button>
+            </div>
+            <div class="grid-3">
+              <div class="field" style="grid-column:span 2;"><label>상단 태그 (예: 수원 영통구 · 카페 24평)</label><input class="input" data-rf="tag" value="${esc(r.tag)}" /></div>
+              <div class="field"><label>별점</label><input class="input" data-rf="stars" value="${esc(r.stars || "★★★★★")}" /></div>
+            </div>
+            <div class="field"><label>강조 한줄평 (제목)</label><input class="input" data-rf="quote" value="${esc(r.quote)}" /></div>
+            <div class="field"><label>후기 본문</label><textarea class="textarea" rows="3" data-rf="body">${esc(r.body)}</textarea></div>
+            ${
+              r.photo
+                ? `<div class="field"><label>첨부 시공 사진</label><div class="img-row"><img class="thumb-preview" src="${esc(r.photo)}" alt="후기 사진" /><button type="button" class="btn btn--danger btn--sm" data-del-rphoto="${idx}">사진 제거</button></div></div>`
+                : ""
+            }
+            <div class="field" style="margin-bottom:0;"><label>작성자 표기 (예: 김○수 대표님 · 원상복구)</label><input class="input" data-rf="author" value="${esc(r.author)}" /></div>
+          </div>
+        `
+          )
+          .join("");
+
+        wrap.querySelectorAll(".item-card").forEach((card) => {
+          const idx = Number(card.dataset.rIdx);
+          card.querySelectorAll("[data-rf]").forEach((el) => {
+            el.addEventListener("input", () => {
+              state.reviews.items[idx][el.dataset.rf] = el.value;
+            });
+          });
+        });
+        wrap.querySelectorAll("[data-del-review]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.delReview);
+            if (!confirm("이 후기를 삭제할까요?")) return;
+            state.reviews.items.splice(idx, 1);
+            renderReviews();
+          });
+        });
+        wrap.querySelectorAll("[data-del-rphoto]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.delRphoto);
+            state.reviews.items[idx].photo = "";
+            renderReviews();
+          });
+        });
+      }
+
+      document.getElementById("btnAddReview").addEventListener("click", () => {
+        state.reviews.items.unshift({
+          tag: "수원시 · 상가 원상복구",
+          stars: "★★★★★",
+          quote: "“추가금 없이 깔끔하게 원상복구 마쳤습니다.”",
+          body: "실측 견적 그대로 진행해 주시고 임대인 검수까지 한 번에 통과했습니다.",
+          author: "홍○동 대표님 · 원상복구 완료"
+        });
+        renderReviews();
+      });
+
+      function renderFaqEditor(containerId, listKey) {
+        const wrap = document.getElementById(containerId);
+        const list = state.faqs?.[listKey] || [];
+        document.getElementById("cntFaqs").textContent = String((state.faqs?.main?.length || 0) + (state.faqs?.subsidy?.length || 0));
+
+        wrap.innerHTML = list
+          .map(
+            (f, idx) => `
+          <div class="item-card" data-fq-idx="${idx}">
+            <div class="item-card__head">
+              <span class="item-card__title">Q${idx + 1}</span>
+              <button type="button" class="btn btn--danger btn--sm" data-del-fq="${idx}">삭제</button>
+            </div>
+            <div class="field"><label>질문</label><input class="input" data-fq="q" value="${esc(f.q)}" /></div>
+            <div class="field" style="margin-bottom:0;"><label>답변</label><textarea class="textarea" rows="3" data-fq="a">${esc(f.a)}</textarea></div>
+          </div>
+        `
+          )
+          .join("");
+
+        wrap.querySelectorAll(".item-card").forEach((card) => {
+          const idx = Number(card.dataset.fqIdx);
+          card.querySelectorAll("[data-fq]").forEach((el) => {
+            el.addEventListener("input", () => {
+              state.faqs[listKey][idx][el.dataset.fq] = el.value;
+            });
+          });
+        });
+        wrap.querySelectorAll("[data-del-fq]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.faqs[listKey].splice(Number(btn.dataset.delFq), 1);
+            renderFaqEditor(containerId, listKey);
+          });
+        });
+      }
+
+      document.getElementById("btnAddMainFaq").addEventListener("click", () => {
+        state.faqs.main.push({ q: "새 질문을 입력하세요", a: "답변 내용을 입력하세요." });
+        renderFaqEditor("mainFaqEditor", "main");
+      });
+      document.getElementById("btnAddSubFaq").addEventListener("click", () => {
+        state.faqs.subsidy.push({ q: "폐업지원금 새 질문을 입력하세요", a: "답변 내용을 입력하세요." });
+        renderFaqEditor("subFaqEditor", "subsidy");
+      });
+
+      function renderQuotes() {
+        const wrap = document.getElementById("quotesTableWrap");
+        let list = [];
+        try {
+          list = JSON.parse(localStorage.getItem(QUOTES_KEY) || "[]");
+        } catch {}
+        document.getElementById("cntQuotes").textContent = String(list.length);
+
+        if (!list.length) {
+          wrap.innerHTML = `<p style="color:#64748B; text-align:center; padding:24px 0;">아직 이 브라우저에 접수된 견적 내역이 없습니다.</p>`;
+          return;
+        }
+        wrap.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>접수일시</th>
+                <th>유형 / 평수</th>
+                <th>현장 지역</th>
+                <th>성함 / 연락처</th>
+                <th>폐업지원금</th>
+                <th>참고사항</th>
+                <th>전송상태</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list
+                .map(
+                  (q) => `
+                <tr>
+                  <td>${esc(q.submittedAt)}</td>
+                  <td><strong>${esc(q.spaceType)}</strong><br><small>${esc(q.area)}</small></td>
+                  <td>${esc(q.region)}</td>
+                  <td><strong>${esc(q.name)}</strong><br>${esc(q.phone)}</td>
+                  <td>${esc(q.needSubsidy)}</td>
+                  <td>${esc(q.memo || "-")}</td>
+                  <td>${esc(q.delivery || "로컬 저장")}</td>
+                </tr>
+              `
+                )
+                .join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem(QUOTES_KEY) || "[]"); } catch {}
+        if (!list.length) {
+          showToast("다운로드할 접수 내역이 없습니다.");
+          return;
+        }
+        const headers = ["접수번호", "접수일시", "유입페이지", "공간유형", "평수", "현장지역", "희망시기", "성함", "연락처", "폐업지원금", "참고사항"];
+        const rows = list.map((q) =>
+          [q.id, q.submittedAt, q.page, q.spaceType, q.area, q.region, q.schedule, q.name, q.phone, q.needSubsidy, q.memo]
+            .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
+            .join(",")
+        );
+        const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+        downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), `국토포레스_견적접수내역_${new Date().toISOString().slice(0, 10)}.csv`);
+        showToast("엑셀(CSV) 파일이 다운로드되었습니다.");
+      });
+
+      document.getElementById("btnClearQuotes").addEventListener("click", () => {
+        if (!confirm("로컬 견적 접수 목록을 모두 삭제할까요?")) return;
+        localStorage.removeItem(QUOTES_KEY);
+        renderQuotes();
+        showToast("접수 목록을 비웠습니다.");
+      });
+
+      function buildSiteDataFileContent() {
+        const header = `/* ==========================================================================\n   주식회사 국토포레스 철거 - 홈페이지 통합 설정 데이터 (site-data.js)\n   마지막 수정: ${new Date().toLocaleString("ko-KR")}\n   ========================================================================== */\n\nwindow.KUKTO_SITE_DATA = `;
+        return header + JSON.stringify(state, null, 2) + ";\n";
+      }
+
+      function downloadBlob(blob, filename) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          URL.revokeObjectURL(a.href);
+          a.remove();
+        }, 400);
+      }
+
+      function applyPreviewDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(state));
+          showToast("임시 미리보기가 적용되었습니다! 새 창에서 홈페이지를 확인하세요.");
+          window.open("./index.html", "_blank");
+        } catch {
+          showToast("이미지 용량이 커서 임시저장에 실패했습니다. 바로 [site-data.js 영구 저장]을 이용해 주세요.");
+        }
+      }
+
+      async function savePermanentSiteDataFile() {
+        const content = buildSiteDataFileContent();
+        if (window.showSaveFilePicker) {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: "site-data.js",
+              types: [{ description: "JavaScript 설정 파일", accept: { "application/javascript": [".js"] } }]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(content);
+            await writable.close();
+            localStorage.removeItem(DRAFT_KEY);
+            showToast("data/site-data.js 파일이 영구 저장되었습니다!");
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        downloadBlob(new Blob([content], { type: "application/javascript;charset=utf-8" }), "site-data.js");
+        localStorage.removeItem(DRAFT_KEY);
+        showToast("site-data.js 파일이 다운로드되었습니다! data 폴더 안의 기존 파일에 덮어쓰기 해주세요.");
+      }
+
+      document.getElementById("btnPreview").addEventListener("click", applyPreviewDraft);
+      document.getElementById("btnSaveFile").addEventListener("click", savePermanentSiteDataFile);
+      document.getElementById("btnSaveFile2").addEventListener("click", savePermanentSiteDataFile);
+
+      document.getElementById("btnBackupJson").addEventListener("click", () => {
+        downloadBlob(
+          new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" }),
+          `국토포레스_홈페이지백업_${new Date().toISOString().slice(0, 10)}.json`
+        );
+        showToast("JSON 백업 파일이 저장되었습니다.");
+      });
+
+      document.getElementById("inputRestoreJson").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed.company) throw new Error("invalid");
+            state = parsed;
+            renderAll();
+            showToast("백업 파일을 성공적으로 불러왔습니다! [site-data.js 영구 저장]을 눌러 확정하세요.");
+          } catch {
+            showToast("올바른 백업 JSON 파일이 아닙니다.");
+          }
+        };
+        reader.readAsText(file, "utf-8");
+      });
+
+      document.getElementById("btnResetDraft").addEventListener("click", () => {
+        if (!confirm("임시 수정 내용을 모두 취소하고 현재 data/site-data.js 원본으로 되돌릴까요?")) return;
+        localStorage.removeItem(DRAFT_KEY);
+        state = JSON.parse(JSON.stringify(originalData));
+        renderAll();
+        showToast("원본 설정으로 복원되었습니다.");
+      });
+
+      function renderAll() {
+        bindSimpleFields();
+        renderMetrics();
+        renderPortfolio();
+        renderCustomerReviews();
+        renderReviews();
+        renderFaqEditor("mainFaqEditor", "main");
+        renderFaqEditor("subFaqEditor", "subsidy");
+        renderQuotes();
+      }
+    })();
+  </script>
+</body>
+</html>

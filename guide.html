@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>국토포레스 홈페이지 수정 및 무료 웹 배포 가이드</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --navy: #0B1E3B;
+      --blue: #2563EB;
+      --amber: #D97706;
+      --green: #059669;
+      --ink: #0F172A;
+      --muted: #475569;
+      --bg: #F8FAFC;
+      --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      word-break: keep-all;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    /* PIN Lock Screen */
+    .lock-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #071428 0%, #0B1E3B 55%, #16376B 100%);
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 420px;
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 32px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+    .lock-card__badge {
+      display: inline-block;
+      background: #EFF6FF;
+      color: var(--blue);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .lock-card h1 {
+      margin: 0 0 8px;
+      font-size: 1.38rem;
+      color: var(--navy);
+    }
+    .lock-card p {
+      margin: 0 0 20px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .lock-input {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 1.15rem;
+      text-align: center;
+      letter-spacing: 6px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .lock-input:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+    .lock-err {
+      color: #DC2626;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      min-height: 20px;
+    }
+    .btn-lock-submit {
+      width: 100%;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.94rem;
+    }
+    .btn-lock-submit:hover {
+      background: #1D4ED8;
+    }
+    .lock-actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-lock-sub {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--navy);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .btn-lock-sub:hover {
+      background: #F8FAFC;
+    }
+    .hero {
+      background: linear-gradient(135deg, #071428 0%, #0B1E3B 65%, #16376B 100%);
+      color: #FFFFFF;
+      padding: 44px 20px;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.22);
+      color: #FCD34D;
+      border: 1px solid rgba(252, 211, 77, 0.35);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero h1 { margin: 0 0 10px; font-size: 1.9rem; }
+    .hero p { margin: 0 0 20px; color: #CBD5E1; font-size: 0.98rem; }
+    .hero-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 18px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .btn-amber { background: #F59E0B; color: #0B1E3B; }
+    .btn-ghost { background: rgba(255,255,255,0.12); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.22); }
+
+    main { padding: 32px 20px 64px; }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.24rem;
+      color: var(--navy);
+      padding-left: 10px;
+      border-left: 4px solid var(--blue);
+    }
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .step-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .step-box strong {
+      display: block;
+      color: var(--navy);
+      margin-bottom: 6px;
+      font-size: 0.96rem;
+    }
+    .step-box span {
+      display: inline-block;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    code {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 0.88em;
+    }
+    pre {
+      background: #0B1E3B;
+      color: #E2E8F0;
+      padding: 16px 18px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.86rem;
+      line-height: 1.6;
+    }
+    .tip {
+      background: #ECFDF5;
+      border-left: 4px solid var(--green);
+      color: #065F46;
+      padding: 13px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-top: 14px;
+    }
+    .warn {
+      background: #FFFBEB;
+      border-left: 4px solid var(--amber);
+      color: #78350F;
+      padding: 13px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-top: 14px;
+    }
+    @media (max-width: 768px) {
+      .step-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- PIN 잠금 화면 -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <span class="lock-card__badge">주식회사 국토포레스 관리자 전용</span>
+      <h1>수정 · 웹배포 가이드</h1>
+      <p>홈페이지 수정 및 웹 배포 안내서는 관리자 비밀번호를 입력해야 열람할 수 있습니다.</p>
+      <form id="guidePinForm">
+        <input type="password" id="guidePinInput" class="lock-input" placeholder="••••" maxlength="12" autocomplete="off" autofocus />
+        <div class="lock-err" id="guidePinErr"></div>
+        <button type="submit" class="btn-lock-submit">가이드 열람하기</button>
+      </form>
+      <div class="lock-actions">
+        <a href="./index.html" class="btn-lock-sub">← 홈페이지로 돌아가기</a>
+        <a href="./admin.html" class="btn-lock-sub">관리자 센터로 이동</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="guideApp" hidden>
+  <header class="hero">
+    <div class="wrap">
+      <span class="badge">사장님 전용 운영 매뉴얼</span>
+      <h1>국토포레스 철거 홈페이지 수정 &amp; 웹 배포 가이드</h1>
+      <p>개발자 없이도 직접 글자·단가·시공사례·사진을 수정하고, 1분 만에 실제 인터넷 홈페이지로 공개하는 방법을 정리했습니다.</p>
+      <div class="hero-links">
+        <a href="./admin.html" class="btn btn-amber">관리자 센터(admin.html) 바로 열기 →</a>
+        <a href="./index.html" class="btn btn-ghost">메인 홈페이지 보기</a>
+        <a href="./subsidy.html" class="btn btn-ghost">폐업지원금 페이지 보기</a>
+        <button type="button" class="btn btn-ghost" id="btnLockGuide">잠금</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h2>1. 정리된 홈페이지 폴더 구조 한눈에 보기</h2>
+      <pre>국도이이디  철거 홈패이지/
+├── index.html          ← 메인 홈페이지 (방문자 첫 화면)
+├── subsidy.html        ← 소상공인 폐업지원금 전용 페이지 (계산기·실사 가이드·PDF 다운로드)
+├── admin.html          ← ★ 사장님 전용 비주얼 편집기 (비밀번호 보호)
+├── guide.html          ← 지금 보고 계신 운영·웹배포 안내서 (비밀번호 보호)
+├── data/
+│   └── site-data.js    ← ★ 전화번호·문구·단가·시공사례·후기·FAQ가 모두 담긴 설정 파일
+├── assets/
+│   ├── images/         ← 홈페이지 시공 사진 &amp; 폐업지원금 전·중·후 실사 사진
+│   └── docs/           ← 고객이 바로 다운로드하는 2026 폐업지원금 매뉴얼 PDF
+├── 보충자료/            ← 원본 보관 폴더 (사업자등록증 등 참고자료 보관)
+├── robots.txt / sitemap.xml / netlify.toml  ← 검색엔진 최적화 및 웹 호스팅 설정</pre>
+    </section>
+
+    <section class="card">
+      <h2>2. 코딩 없이 내가 직접 홈페이지 수정하는 법 (3단계)</h2>
+      <div class="step-grid">
+        <div class="step-box">
+          <span>STEP 1</span>
+          <strong>admin.html 실행 및 로그인</strong>
+          폴더 안의 <code>admin.html</code>을 크롬 또는 엣지 브라우저로 열고 관리자 비밀번호를 입력합니다.
+        </div>
+        <div class="step-box">
+          <span>STEP 2</span>
+          <strong>원하는 항목 수정 후 미리보기</strong>
+          전화번호, 단가, 시공사례, 사진, 후기, FAQ를 수정한 뒤 상단 <strong>[임시 미리보기 적용]</strong>으로 화면을 확인합니다.
+        </div>
+        <div class="step-box">
+          <span>STEP 3</span>
+          <strong>site-data.js 영구 저장</strong>
+          마음에 들면 <strong>[site-data.js 영구 저장]</strong> 버튼을 눌러 <code>data/site-data.js</code> 파일에 덮어쓰기 합니다.
+        </div>
+      </div>
+      <div class="tip">
+        <strong>💡 새 시공 사진을 추가할 때:</strong> 사진 파일을 <code>assets/images/</code> 폴더에 넣은 뒤 관리자 센터에서 <code>./assets/images/사진이름.jpg</code>로 입력하거나, 관리자 센터의 <strong>[PC 사진 선택(자동압축)]</strong> 버튼을 누르면 코딩 없이 바로 첨부됩니다.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. 고객 견적 신청을 내 이메일로 실시간 받는 법 (3분 무료 설정)</h2>
+      <p>홈페이지를 인터넷에 올린 뒤, 고객이 <strong>[7초 무료 견적]</strong>을 신청하면 대표님 이메일(<code>kuk4949@naver.com</code>)로 즉시 알림이 오도록 연결할 수 있습니다.</p>
+      <ol>
+        <li><a href="https://web3forms.com" target="_blank" style="color:var(--blue);font-weight:700;">https://web3forms.com</a> 접속 → <strong>Create your Access Key</strong> 클릭</li>
+        <li>이메일 입력란에 <code>kuk4949@naver.com</code> 입력 → 메일함으로 온 <strong>Access Key</strong> 복사</li>
+        <li><code>admin.html</code> → <strong>[1. 회사정보 · 연락처 · 웹연동]</strong> 탭의 <strong>Web3Forms Access Key</strong> 칸에 붙여넣기</li>
+        <li><strong>[site-data.js 영구 저장]</strong> 클릭 후 웹에 업로드하면 완료! (월 250건까지 평생 무료)</li>
+      </ol>
+      <div class="tip">
+        <strong>💬 카카오톡 상담 버튼 켜기:</strong> 같은 화면의 <strong>카카오톡 오픈채팅 / 채널 URL</strong> 칸에 링크를 넣으면 우측 하단에 노란색 <strong>[카톡상담]</strong> 버튼이 자동으로 나타납니다.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. 1분 만에 실제 인터넷 홈페이지로 공개하기 (무료 웹 호스팅)</h2>
+      <p>별도 서버 구축이나 월 호스팅 비용 없이도, <strong>Netlify(네틀리파이)</strong> 또는 <strong>Cloudflare Pages</strong>에 이 폴더를 그대로 끌어다 놓으면 1분 만에 전 세계 어디서나 접속 가능한 <code>https://</code> 보안 주소가 생깁니다.</p>
+      <div class="step-grid">
+        <div class="step-box">
+          <span>방법 A · 가장 쉬움 (1분)</span>
+          <strong>Netlify Drop 무료 배포</strong>
+          1. <a href="https://app.netlify.com/drop" target="_blank" style="color:var(--blue);font-weight:700;">app.netlify.com/drop</a> 무료 가입<br />
+          2. 이 홈페이지 폴더 전체를 화면에 드래그&amp;드롭<br />
+          3. 즉시 <code>https://...netlify.app</code> 주소 생성!
+        </div>
+        <div class="step-box">
+          <span>방법 B · 자체 도메인 연결</span>
+          <strong>.co.kr / .com 도메인 연결</strong>
+          가비아·후이즈·카페24에서 도메인 구매 후 Netlify <strong>[Domain management]</strong>에 연결하면 무료 SSL 보안인증서까지 자동 적용됩니다.
+        </div>
+        <div class="step-box">
+          <span>방법 C · 기존 웹호스팅</span>
+          <strong>카페24 · 가비아 FTP 업로드</strong>
+          기존 호스팅 계정이 있다면 <code>보충자료</code> 폴더만 제외하고 나머지 파일 전체를 <code>public_html</code>(또는 <code>www</code>)에 올리면 바로 동작합니다.
+        </div>
+      </div>
+      <div class="warn">
+        <strong>⚠ 웹 공개 전 보안 체크:</strong> <code>보충자료</code> 폴더에는 원본 사업자등록증 PDF가 들어 있으므로, 공개 웹서버(Netlify/FTP)에 업로드할 때는 <strong><code>보충자료</code> 폴더를 제외하고 업로드</strong>하시거나(단, <code>assets/docs/</code> 안의 폐업지원금 매뉴얼 PDF는 함께 업로드), <code>admin.html</code>의 관리자 비밀번호를 꼭 변경해 주세요!
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <script src="./data/site-data.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const DRAFT_KEY = "kukto_site_draft_v1";
+      const GUIDE_AUTH_KEY = "kukto_guide_ok";
+
+      function getExpectedPin() {
+        const basePin = window.KUKTO_SITE_DATA && window.KUKTO_SITE_DATA.adminPin;
+        try {
+          const rawDraft = localStorage.getItem(DRAFT_KEY);
+          if (rawDraft) {
+            const parsed = JSON.parse(rawDraft);
+            if (parsed && parsed.adminPin) {
+              return String(parsed.adminPin);
+            }
+          }
+        } catch {
+          // ignore storage errors
+        }
+        return String(basePin || "1234");
+      }
+
+      const lockScreen = document.getElementById("lockScreen");
+      const guideApp = document.getElementById("guideApp");
+      const pinForm = document.getElementById("guidePinForm");
+      const pinInput = document.getElementById("guidePinInput");
+      const pinErr = document.getElementById("guidePinErr");
+      const btnLockGuide = document.getElementById("btnLockGuide");
+
+      function unlock() {
+        lockScreen.hidden = true;
+        guideApp.hidden = false;
+      }
+
+      if (sessionStorage.getItem(GUIDE_AUTH_KEY) === "1") {
+        unlock();
+      }
+
+      pinForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (pinInput.value.trim() === getExpectedPin()) {
+          sessionStorage.setItem(GUIDE_AUTH_KEY, "1");
+          pinErr.textContent = "";
+          unlock();
+        } else {
+          pinErr.textContent = "비밀번호가 일치하지 않습니다.";
+          pinInput.select();
+        }
+      });
+
+      if (btnLockGuide) {
+        btnLockGuide.addEventListener("click", () => {
+          sessionStorage.removeItem(GUIDE_AUTH_KEY);
+          pinInput.value = "";
+          pinErr.textContent = "";
+          guideApp.hidden = true;
+          lockScreen.hidden = false;
+          pinInput.focus();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

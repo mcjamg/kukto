@@ -1,0 +1,9 @@
+# 로컬 보충자료 및 설명서 (배포/공개 제외)
+보충자료/
+설명서/
+
+# OS 및 임시 파일
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
